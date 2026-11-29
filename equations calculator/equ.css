@@ -1,0 +1,202 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+* {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #1b2432 0%, #0d1117 100%);
+    padding: 1rem;
+}
+
+#calculator {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 410px;
+    background: linear-gradient(180deg, #1f2937 0%, #161d27 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    border-radius: 30px;
+    padding: clamp(1.1rem, 4vw, 1.55rem);
+    gap: 1.1rem;
+}
+
+#box {
+    width: 100%;
+}
+
+#display {
+    width: 100%;
+    height: clamp(86px, 18vw, 108px);
+    padding: 0 1.3rem;
+    background-color: #0e131a;
+    color: #f8fafc;
+    font-size: clamp(1.75rem, 5.5vw, 2.35rem);
+    font-weight: 500;
+    text-align: right;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    outline: none;
+    border-radius: 20px;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.65);
+    transition: border-color 0.2s ease;
+}
+
+#display::placeholder {
+    color: #64748b;
+    font-size: clamp(1rem, 3.2vw, 1.2rem);
+}
+
+#display:focus {
+    border-color: rgba(56, 189, 248, 0.7);
+}
+
+.button {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(6px, 2vw, 9px);
+    width: 100%;
+}
+
+.button > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(6px, 2vw, 9px);
+    width: 100%;
+}
+
+.buttons {
+    aspect-ratio: 1 / 0.86;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #283548;
+    color: #f1f5f9;
+    font-size: clamp(0.9rem, 3vw, 1.05rem);
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.buttons:hover {
+    background-color: #33445d;
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-2px);
+}
+
+.buttons:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.buttons[data-value="x"] {
+    background-color: rgba(168, 85, 247, 0.18);
+    color: #d8b4fe;
+    border-color: rgba(192, 132, 252, 0.32);
+    font-style: italic;
+    font-weight: 600;
+}
+
+.buttons[data-value="x"]:hover {
+    background-color: rgba(168, 85, 247, 0.28);
+}
+
+.buttons[data-value="l"],
+.buttons[data-value="r"] {
+    background-color: #1e3a5f;
+    color: #fda4af;
+}
+
+.buttons[data-value="l"]:hover,
+.buttons[data-value="r"]:hover {
+    color: #f8fafc;
+}
+
+.buttons[data-value="AC"]::before {
+    content: "AC";
+}
+
+.buttons[data-value="AC"] {
+    background-color: #f59e0b;
+    color: #0f172a;
+    font-weight: 600;
+    border: none;
+}
+
+.buttons[data-value="AC"]:hover {
+    background-color: #fbbf24;
+}
+
+.buttons[data-value="del"] {
+    background-color: rgba(244, 63, 94, 0.18);
+    color: #fda4af;
+    border-color: rgba(244, 63, 94, 0.35);
+    font-size: clamp(0.8rem, 2.7vw, 0.95rem);
+}
+
+.buttons[data-value="del"]:hover {
+    background-color: rgba(244, 63, 94, 0.3);
+    color: #ffffff;
+}
+
+.buttons[data-value="+"],
+.buttons[data-value="-"],
+.buttons[data-value="*"],
+.buttons[data-value="/"],
+.buttons[data-value="^"],
+.buttons[data-value="√"] {
+    background-color: #1e3a5f;
+    color: #7dd3fc;
+    border-color: rgba(125, 211, 252, 0.22);
+}
+
+.buttons[data-value="+"]:hover,
+.buttons[data-value="-"]:hover,
+.buttons[data-value="*"]:hover,
+.buttons[data-value="/"]:hover,
+.buttons[data-value="^"]:hover,
+.buttons[data-value="√"]:hover {
+    background-color: #264b7a;
+}
+
+.buttons[data-value="sin"],
+.buttons[data-value="cos"],
+.buttons[data-value="tan"],
+.buttons[data-value="log"],
+.buttons[data-value="ln"] {
+    background-color: #1e3a5f;
+    color: #a5f3fc;
+    font-size: clamp(0.8rem, 2.7vw, 0.95rem);
+}
+
+.buttons[data-value="sin"]:hover,
+.buttons[data-value="cos"]:hover,
+.buttons[data-value="tan"]:hover,
+.buttons[data-value="log"]:hover,
+.buttons[data-value="ln"]:hover {
+    background-color: #374f6e;
+}
+
+.buttons[data-value="="] {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.buttons[data-value="="]:hover {
+    filter: brightness(1.08);
+}
