@@ -113,10 +113,10 @@ body {
     background-color: rgba(168, 85, 247, 0.28);
 }
 
-.buttons[data-value="l"],
-.buttons[data-value="r"] {
+.buttons[data-value="!!"],
+.buttons[data-value="graph"] {
     background-color: #1e3a5f;
-    color: #fda4af;
+    color: #d8b4fe;
 }
 
 .buttons[data-value="l"]:hover,
