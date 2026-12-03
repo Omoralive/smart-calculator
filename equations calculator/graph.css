@@ -1,6 +1,101 @@
-*{
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+* {
+    font-family: "Poppins", sans-serif;
     margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
-canvas{
-    border: 1px solid black;
+
+body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #1b2432 0%, #0d1117 100%);
+    color: #f8fafc;
+    padding: clamp(0.6rem, 2.5vw, 1.5rem);
+    gap: clamp(0.5rem, 1.8vw, 0.85rem);
+    overflow: hidden;
+}
+
+h3 {
+    width: 100%;
+    max-width: 1400px;
+    font-size: clamp(1.25rem, 3.5vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    background: linear-gradient(135deg, #ffffff 35%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+button {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1.15rem;
+    font-size: clamp(0.875rem, 2.5vw, 0.95rem);
+    font-weight: 500;
+    color: #e2e8f0;
+    background-color: #1f2937;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+button::before {
+    content: "←";
+    margin-right: 0.45rem;
+    color: #38bdf8;
+    font-weight: 600;
+    transition: transform 0.15s ease;
+}
+
+button:hover {
+    background-color: #283548;
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+button:hover::before {
+    transform: translateX(-2px);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 1400px;
+    flex: 1;
+    min-height: 360px;
+    max-height: 900px;
+    background-color: #0e131a;
+    background-image:
+        linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 26px;
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        inset 0 0 30px rgba(0, 0, 0, 0.55);
+    cursor: crosshair;
+    touch-action: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+canvas:hover {
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 30px rgba(14, 165, 233, 0.12),
+        inset 0 0 30px rgba(0, 0, 0, 0.55);
 }

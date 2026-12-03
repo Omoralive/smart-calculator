@@ -70,11 +70,11 @@ c.lineTo(canvas.width, centerY);
 c.moveTo(centerX, 0);
 c.lineTo(centerX, canvas.height);
 
-c.strokeStyle = "black";
+c.strokeStyle = "white";
 c.lineWidth = 2;
 c.stroke();
 
-c.fillStyle = "black";
+c.fillStyle = "white";
 c.font = "14px Arial";
 c.textAlign = "center";
 
@@ -102,17 +102,30 @@ for (let y = -maxY; y <= maxY; y++) {
 
 c.beginPath();
 
-for (let i = 0; i <= maxX * 20; i++) {
+let i = 0;
+let maxSteps = maxX * 20;
+
+function animateGraph() {
+
+    if (i > maxSteps) return;
+
     const x = -maxX + i * 0.1;
     const y = evaluate(tokens, x);
 
     if (i === 0) {
+        c.beginPath();
         c.moveTo(convertX(x), convertY(y));
     } else {
         c.lineTo(convertX(x), convertY(y));
     }
+
+    c.strokeStyle = "blue";
+    c.lineWidth = 2;
+    c.stroke();
+
+    i++;
+
+    requestAnimationFrame(animateGraph);
 }
 
-c.strokeStyle="blue";
-c.lineWidth=2;
-c.stroke();
+animateGraph();
