@@ -1,6 +1,4 @@
-// Needs math.js loaded first in graph.html:
-//   <script src="math.js"></script>
-//   <script src="graph.js"></script>
+
 
 const expression = new URLSearchParams(window.location.search).get("expr") || "";
 const canvas = document.querySelector("canvas");
@@ -19,7 +17,6 @@ const hasTrig = /sin|cos|tan/.test(expression);
 const xScale = hasTrig ? canvas.width / 720 : 40;   // pixels per x unit
 const yScale = hasTrig ? canvas.height / 4 : 40;    // pixels per y unit
 
-// x step: smallest step that leaves at least 60px between lines, so labels never overlap
 const xStep = hasTrig
   ? ([30, 45, 90, 180].find(s => s * xScale >= 60) || 180)
   : 1;
@@ -85,7 +82,7 @@ c.textAlign = "center";
 for (let k = -countX; k <= countX; k++) {
   if (k === 0) continue;
   const px = centerX + k * xPx;
-  if (px < 20 || px > canvas.width - 20) continue;   // skip labels that would be cut off
+  if (px < 20 || px > canvas.width - 20) continue;   
   c.fillText(String(k * xStep), px, centerY + 20);
 }
 
@@ -112,8 +109,7 @@ if (!tokens) {
 
     c.beginPath();
 
-    // FIX: every frame starts a new path, so first move to where the last frame ended.
-    // Without this, the segment between two frames is never drawn (the dashed look).
+    
     if (penDown) {
       c.moveTo(prevPx, prevPy);
     }
@@ -137,7 +133,7 @@ if (!tokens) {
         continue;
       }
 
-      // a huge jump means an asymptote (like tan), so don't join across it
+     
       if (!penDown || Math.abs(py - prevPy) > canvas.height) {
         c.moveTo(px, py);
         penDown = true;
