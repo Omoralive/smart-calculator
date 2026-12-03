@@ -1,75 +1,68 @@
-const expression = new URLSearchParams(window.location.search).get("expr");
-let canvas = document.querySelector("canvas");
-const tokens = tokenize(expression);  
+
+const expression = new URLSearchParams(window.location.search).get("expr") || "";
+const canvas = document.querySelector("canvas");
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-let c = canvas.getContext("2d");
+const c = canvas.getContext("2d");
 
-let centerX = canvas.width / 2;
-let centerY = canvas.height / 2;
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
 
-let scale = 40; 
+const hasTrig = /sin|cos|tan/.test(expression);
+
+const xScale = hasTrig ? canvas.width / 720 : 40;
+const yScale = hasTrig ? canvas.height / 4 : 40;
+
+const xStep = hasTrig ? 30 : 1;
+const yStep = hasTrig ? 0.5 : 1;
 
 function convertX(x) {
-    return centerX + x * scale;
+  return centerX + x * xScale;
 }
 
 function convertY(y) {
-    return centerY - y * scale;
+  return centerY - y * yScale;
 }
+
+let tokens = null;
+
+try {
+  tokens = tokenize(expression);
+} catch (e) {
+  tokens = null;
+}
+
+const xPx = xStep * xScale;
+const yPx = yStep * yScale;
+const countX = Math.floor(centerX / xPx);
+const countY = Math.floor(centerY / yPx);
 
 c.strokeStyle = "#b6c8cc";
 c.lineWidth = 1;
 
-//vertical grid lines (right side)
-for (let x = centerX; x <= canvas.width; x += scale) {
-
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x, canvas.height);
-    c.stroke();
+for (let k = -countX; k <= countX; k++) {
+  const px = centerX + k * xPx;
+  c.beginPath();
+  c.moveTo(px, 0);
+  c.lineTo(px, canvas.height);
+  c.stroke();
 }
 
-//vertical grid lines (left side)
-for (let x = centerX - scale; x >= 0; x -= scale) {
-
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x, canvas.height);
-    c.stroke();
+for (let k = -countY; k <= countY; k++) {
+  const py = centerY - k * yPx;
+  c.beginPath();
+  c.moveTo(0, py);
+  c.lineTo(canvas.width, py);
+  c.stroke();
 }
 
-//horizontal grid lines (bottom side)
-for (let y = centerY; y <= canvas.height; y += scale) {
-
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(canvas.width, y);
-    c.stroke();
-}
-
-//horizontal grid lines (top side)
-for (let y = centerY - scale; y >= 0; y -= scale) {
-
-    c.beginPath();
-    c.moveTo(0, y);
-    c.lineTo(canvas.width, y);
-    c.stroke();
-}
-
-//drawing X and Y axis
-
-// X-axis
 c.beginPath();
 c.moveTo(0, centerY);
 c.lineTo(canvas.width, centerY);
-
-// Y-axis
 c.moveTo(centerX, 0);
 c.lineTo(centerX, canvas.height);
-
 c.strokeStyle = "white";
 c.lineWidth = 2;
 c.stroke();
@@ -78,54 +71,69 @@ c.fillStyle = "white";
 c.font = "14px Arial";
 c.textAlign = "center";
 
-// X-axis labels
-let maxX = Math.floor(centerX / scale);
-
-for (let x = -maxX; x <= maxX; x++) {
-
-    let canvasX = convertX(x);
-
-    c.fillText(x, canvasX, centerY + 20); //display co ordinates number
-
+for (let k = -countX; k <= countX; k++) {
+  if (k === 0) continue;
+  c.fillText(String(k * xStep), centerX + k * xPx, centerY + 20);
 }
 
-// Y-axis labels
-let maxY = Math.floor(centerY / scale);
-
-for (let y = -maxY; y <= maxY; y++) {
-
-    let canvasY = convertY(y);
-
-    c.fillText(y, centerX + 15, canvasY);
-
+for (let k = -countY; k <= countY; k++) {
+  if (k === 0) continue;
+  c.fillText(String(k * yStep), centerX + 18, centerY - k * yPx + 5);
 }
 
-c.beginPath();
+c.fillText("0", centerX + 12, centerY + 20);
 
-let i = 0;
-let maxSteps = maxX * 20;
+if (!tokens) {
+  c.fillStyle = "#ff6b6b";
+  c.font = "20px Arial";
+  c.fillText("Invalid expression: " + expression, centerX, 40);
+} else {
 
-function animateGraph() {
+  let px = 0;
+  let penDown = false;
+  let prevPy = 0;
 
-    if (i > maxSteps) return;
+  function animateGraph() {
 
-    const x = -maxX + i * 0.1;
-    const y = evaluate(tokens, x);
+    c.beginPath();
 
-    if (i === 0) {
-        c.beginPath();
-        c.moveTo(convertX(x), convertY(y));
-    } else {
-        c.lineTo(convertX(x), convertY(y));
+    for (let j = 0; j < 10 && px <= canvas.width; j++, px++) {
+
+      const x = (px - centerX) / xScale;
+      let y;
+
+      try {
+        y = evaluate(tokens, x);
+      } catch (e) {
+        penDown = false;
+        continue;
+      }
+
+      const py = convertY(y);
+
+      if (!Number.isFinite(py)) {
+        penDown = false;
+        continue;
+      }
+
+      if (!penDown || Math.abs(py - prevPy) > canvas.height) {
+        c.moveTo(px, py);
+        penDown = true;
+      } else {
+        c.lineTo(px, py);
+      }
+
+      prevPy = py;
     }
 
-    c.strokeStyle = "blue";
-    c.lineWidth = 2;
+    c.strokeStyle = "#4da3ff";
+    c.lineWidth = 2.5;
     c.stroke();
 
-    i++;
+    if (px <= canvas.width) {
+      requestAnimationFrame(animateGraph);
+    }
+  }
 
-    requestAnimationFrame(animateGraph);
+  animateGraph();
 }
-
-animateGraph();
