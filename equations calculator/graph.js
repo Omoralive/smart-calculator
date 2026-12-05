@@ -1,8 +1,15 @@
 const expression = new URLSearchParams(window.location.search).get("expr") || "";
 const canvas = document.querySelector("canvas");
 
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+const rect = canvas.getBoundingClientRect();
+const availW = document.documentElement.clientWidth - rect.left * 2;
+const availH = window.innerHeight - rect.top - 16;
+
+canvas.style.display = "block";
+canvas.style.width = availW + "px";
+canvas.style.height = availH + "px";
+canvas.width = availW;
+canvas.height = availH;
 
 const c = canvas.getContext("2d");
 const W = canvas.width;
