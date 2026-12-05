@@ -24,24 +24,39 @@ try {
 }
 
 const hasTrig = /sin|cos|tan/.test(expression);
-const xHalf = hasTrig ? 360 : 10;
-const xMin = -xHalf;
-const xMax = xHalf;
 
-const xScale = W / (xMax - xMin);
-const centerX = W / 2;
+let xScale = hasTrig ? W / 720 : 40;
+let yScale = hasTrig ? H / 4 : 40;
+let centerX = W / 2;
+let originY = H / 2;
+
+function curveVisible() {
+  let anyFinite = false;
+
+  for (let px = 0; px <= W; px++) {
+    const x = (px - centerX) / xScale;
+    try {
+      const y = evaluate(tokens, x);
+      if (!Number.isFinite(y)) continue;
+      anyFinite = true;
+      const py = originY - y * yScale;
+      if (py >= 0 && py <= H) return true;
+    } catch (e) {
+    }
+  }
+
+  return !anyFinite;
+}
 
 function sampleYRange() {
   const ys = [];
 
-  if (tokens) {
-    for (let px = 0; px <= W; px++) {
-      const x = xMin + px / xScale;
-      try {
-        const y = evaluate(tokens, x);
-        if (Number.isFinite(y)) ys.push(y);
-      } catch (e) {
-      }
+  for (let px = 0; px <= W; px++) {
+    const x = (px - centerX) / xScale;
+    try {
+      const y = evaluate(tokens, x);
+      if (Number.isFinite(y)) ys.push(y);
+    } catch (e) {
     }
   }
 
@@ -65,16 +80,30 @@ function sampleYRange() {
   return [lo - pad, hi + pad];
 }
 
-const [yMin, yMax] = sampleYRange();
-const yScale = H / (yMax - yMin);
+let autoFit = false;
+
+if (tokens && !curveVisible()) {
+  autoFit = true;
+
+  if (!hasTrig) xScale = W / 20;
+
+  const [yLo, yHi] = sampleYRange();
+  yScale = H / (yHi - yLo);
+  originY = H + yLo * yScale;
+}
 
 function convertX(x) {
   return centerX + x * xScale;
 }
 
 function convertY(y) {
-  return H - (y - yMin) * yScale;
+  return originY - y * yScale;
 }
+
+const xMin = -centerX / xScale;
+const xMax = (W - centerX) / xScale;
+const yMin = (originY - H) / yScale;
+const yMax = originY / yScale;
 
 function niceStepFor(scale, minPx) {
   for (let p = -4; p <= 8; p++) {
@@ -88,7 +117,7 @@ function niceStepFor(scale, minPx) {
 
 const xStep = hasTrig
   ? ([30, 45, 90, 180].find(s => s * xScale >= 60) || 180)
-  : niceStepFor(xScale, 50);
+  : niceStepFor(xScale, autoFit ? 50 : 40);
 
 const yStep = niceStepFor(yScale, 40);
 
@@ -166,6 +195,8 @@ if (!tokens) {
   let prevPx = 0;
   let prevPy = 0;
 
+  const offScreen = py => py < 0 || py > H;
+
   function animateGraph() {
     c.beginPath();
 
@@ -191,7 +222,10 @@ if (!tokens) {
         continue;
       }
 
-      if (!penDown || Math.abs(py - prevPy) > H) {
+      const asymptote =
+        Math.abs(py - prevPy) > H && offScreen(py) && offScreen(prevPy);
+
+      if (!penDown || asymptote) {
         c.moveTo(px, py);
         penDown = true;
       } else {
