@@ -27,23 +27,6 @@ Every expression goes through three steps:
 2. **Parser / evaluator:** a recursive-descent parser handles precedence, one function per level: `expr` (`+ -`) → `term` (`* /`, implicit multiplication) → `unary` (`-`) → `power` (`^`) → `postfix` (`!`) → `primary` (numbers, `x`, parentheses, functions).
 3. **Evaluation:** the same token list is evaluated for any value of `x`. The graph page tokenizes once, then evaluates it for every pixel column.
 
-## Project structure
-
-```
-index.html    calculator page
-style.css     styling (use your own file name)
-math.js       tokenizer, parser, evaluator (shared by both pages)
-script.js     calculator buttons and display logic
-graph.html    graph page
-graph.js      grid, axes, auto-fit scaling and curve drawing
-```
-
-`math.js` must be loaded before `script.js` and `graph.js`:
-
-```html
-<script src="math.js"></script>
-<script src="script.js"></script>
-```
 
 ## Running it
 
